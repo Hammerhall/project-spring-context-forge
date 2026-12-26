@@ -1,0 +1,31 @@
+// Профиль Dev Containers: кузница открывается в готовой среде — Java 25 уже внутри, ставить ничего не нужно.
+// Файл одинаковый во всех кузницах Hammerhall.
+{
+  "name": "Кузница Hammerhall",
+  // Образ среды — по тегу канала 25. Docker сам его заново не скачивает: свежий выпуск — после
+  // docker pull ghcr.io/hammerhall/workspace-java:25 и пересоздания контейнера.
+  "image": "ghcr.io/hammerhall/workspace-java:25",
+  // Пользователь образа — dev; на Linux его uid подстраивается под владельца файлов на компьютере.
+  "containerUser": "dev",
+  "remoteUser": "dev",
+  "updateRemoteUserUID": true,
+  // Тома общие для всех кузниц и переживают пересоздание контейнера: вход и данные задач, кэш Maven.
+  "mounts": [
+    "source=hammerhall-home,target=/home/dev/.hammerhall,type=volume",
+    "source=hammerhall-m2,target=/home/dev/.m2,type=volume"
+  ],
+  // После создания: клиент скачивается и сверяется; Maven заранее скачивает плагины сборки (без их зависимостей —
+  // иначе IntelliJ при первом открытии красит их во вкладке Maven красным) и собирает проект своей обёрткой;
+  // подсказка говорит, что делать дальше.
+  "postCreateCommand": "if [ -f ./hammerhall ]; then ./hammerhall version; fi && ./mvnw -B -q org.apache.maven.plugins:maven-dependency-plugin:3.11.0:resolve-plugins -DexcludeTransitive=true compile && hammerhall-welcome",
+  // VS Code открывает окно, когда команда выше закончилась (IntelliJ ключ не читает).
+  "waitFor": "postCreateCommand",
+  "customizations": {
+    "vscode": {
+      "extensions": ["vscjava.vscode-java-pack"]
+    },
+    "jetbrains": {
+      "backend": "IntelliJ"
+    }
+  }
+}
