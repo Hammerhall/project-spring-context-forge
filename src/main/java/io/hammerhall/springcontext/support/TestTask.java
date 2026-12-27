@@ -387,7 +387,7 @@ public final class TestTask {
                 starts.incrementAndGet();
                 var context = new AnnotationConfigApplicationContext(new Walls.LockedBeanFactory());
                 context.setResourceLoader(resources);
-                context.setEnvironment(AppTask.environment(Map.of(), Map.of()));
+                context.setEnvironment(AppTask.environment(new Walls.RunnerEnvironment(), Map.of(), Map.of()));
                 Walls.raise(context);
                 beans.forEach(context.getBeanFactory()::registerSingleton);
                 types.forEach((name, type) -> context.registerBean(name, type));

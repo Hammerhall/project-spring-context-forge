@@ -412,7 +412,10 @@ public final class AppTask extends RunningApp {
 
 
     static ConfigurableEnvironment environment(Map<String, Object> settings, Map<String, Object> variables) {
-        ConfigurableEnvironment environment = new Walls.OwnEnvironment();
+        return environment(new Walls.OwnEnvironment(), settings, variables);
+    }
+
+    static ConfigurableEnvironment environment(Walls.OwnEnvironment environment, Map<String, Object> settings, Map<String, Object> variables) {
         settings.forEach((name, value) -> {
             SettingsGuard.checkName("property(…)", name);
             SettingsGuard.checkValue("property(…)", name, value);

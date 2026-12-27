@@ -48,7 +48,7 @@ final class SettingsGuard {
             name("context.initializer"), name("context.listener"), name("logging.config"), name("logging.file"),
             name("logging.logback"), name("logging.log4j2"), name("logging.structured"), name("server.ssl"),
             name("management.server"), name("management.endpoint.sbom"), name("management.endpoint.logfile"),
-            name("management.endpoint.heapdump"), name("management.endpoint.shutdown"), name("management.health.diskspace"));
+            name("spring.messages.common-messages"), name("management.endpoint.heapdump"), name("management.endpoint.shutdown"), name("management.health.diskspace"));
 
     /** Внутри закрытого — то, что нужно: к какому профилю относится документ. */
     private static final ConfigurationPropertyName ACTIVATE = name("spring.config.activate");

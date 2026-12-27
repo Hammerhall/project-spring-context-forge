@@ -76,13 +76,17 @@ final class Walls {
      * создать, — поле, элемент списка, значение словаря, вложенный раздел.
      */
     private static final class NoFilesInSettings implements ConfigurationPropertiesBindHandlerAdvisor {
+
+        /** Файлы текстов, общие для всех языков: тип у настройки — ресурс, но задать её нельзя — имя закрыто в {@link SettingsGuard}. */
+        private static final ConfigurationPropertyName COMMON_MESSAGES = ConfigurationPropertyName.of("spring.messages.common-messages");
+
         @Override
         public BindHandler apply(BindHandler handler) {
             return new AbstractBindHandler(handler) {
                 @Override
                 public <T> Bindable<T> onStart(ConfigurationPropertyName name, Bindable<T> target, BindContext context) {
                     Class<?> closed = closed(target.getType());
-                    if (closed != null) {
+                    if (closed != null && !name.equals(COMMON_MESSAGES)) {
                         throw SettingsGuard.refusal("Настройка " + name, "тип " + closed.getSimpleName()
                                 + " — Spring открыл бы по ней файл; принимайте строку, число или свою запись");
                     }
@@ -126,7 +130,7 @@ final class Walls {
     static final String OWN = "помощник";
 
     /** Окружение приложения без переменных среды и свойств машины. */
-    static final class OwnEnvironment extends StandardEnvironment {
+    static class OwnEnvironment extends StandardEnvironment {
         @Override
         protected void customizePropertySources(MutablePropertySources sources) {
             // ни systemProperties, ни systemEnvironment: решение видит только своё и то, что дала проверка
@@ -143,6 +147,15 @@ final class Walls {
         protected ConfigurablePropertyResolver createPropertyResolver(MutablePropertySources sources) {
             return ConfigurationPropertySources.createPropertyResolver(sources);
         }
+    }
+
+    /**
+     * Окружение запускателя ({@code ApplicationContextRunner}): сам Boot в нём не запускается, и слова запуска —
+     * {@code spring.profiles.active} — читает окружение, как у настоящего запускателя.
+     */
+    static final class RunnerEnvironment extends OwnEnvironment {
+        @Override protected String doGetActiveProfilesProperty() { return getProperty(ACTIVE_PROFILES_PROPERTY_NAME); }
+        @Override protected String doGetDefaultProfilesProperty() { return getProperty(DEFAULT_PROFILES_PROPERTY_NAME); }
     }
 
     // ------------------------------------------------------------------ закрытые части Boot

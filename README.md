@@ -168,6 +168,12 @@ void main() {
 }
 ```
 
+В части задач приложение отдаёт тексты из файлов или проверяет доводы методов по пометкам. Эти умения Boot у себя включают
+так же, как их включает проверка, — вызовом `auto` до `start()`:
+
+* тексты — `auto("org.springframework.boot.autoconfigure.context.MessageSourceAutoConfiguration")`;
+* проверка доводов — `auto("org.springframework.boot.validation.autoconfigure.ValidationAutoConfiguration")`.
+
 ## ⚒️ Отправка решения
 
 В корне проекта лежит `hammerhall` — клиент кузни. Устанавливать ничего не нужно: он приезжает вместе
