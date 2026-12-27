@@ -38,8 +38,6 @@ import org.springframework.context.support.GenericApplicationContext;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.AnnotatedElementUtils;
 import org.springframework.core.env.ConfigurableEnvironment;
-import org.springframework.core.env.MapPropertySource;
-import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.StandardEnvironment;
 import org.springframework.core.env.SystemEnvironmentPropertySource;
 
@@ -422,7 +420,7 @@ public final class AppTask extends RunningApp {
         });
         Map<String, Object> own = new LinkedHashMap<>(settings);
         own.put("spring.config.location", "optional:classpath:/");      // настройки — только из файлов проекта, не с диска
-        environment.getPropertySources().addFirst(new MapPropertySource(Walls.OWN, own));
+        environment.getPropertySources().addFirst(new GuardedSources.Own(own));
         if (!variables.isEmpty()) {
             environment.getPropertySources().addLast(new SystemEnvironmentPropertySource(
                     StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME, Map.copyOf(variables)));
@@ -448,7 +446,7 @@ public final class AppTask extends RunningApp {
         application.addListeners(new BeforeFiles(), diary.listener());
         List<ApplicationContextInitializer<?>> initializers = new ArrayList<>();
         initializers.add(new Step(Ordered.HIGHEST_PRECEDENCE, context -> {
-            SettingsGuard.checkEnvironment(context.getEnvironment(), Walls.OWN);
+            SettingsGuard.checkEnvironment(context.getEnvironment());
             Walls.raise(context);
             // Окружение — раньше решения и автоконфигураций: условия «бина нет» обязаны его видеть.
             beans.forEach(context.getBeanFactory()::registerSingleton);
@@ -473,17 +471,15 @@ public final class AppTask extends RunningApp {
 
         @Override
         public void onApplicationEvent(ApplicationEnvironmentPreparedEvent event) {
-            MutablePropertySources sources = event.getEnvironment().getPropertySources();
-            var own = sources.remove(Walls.OWN);
-            sources.addFirst(own);                              // сильнее аргументов: их Boot поставил выше
-            SettingsGuard.checkSources(event.getEnvironment(), Walls.OWN);
+            SettingsGuard.sources(event.getEnvironment()).ownFirst();     // сильнее аргументов: их Boot поставил выше
+            SettingsGuard.checkSources(event.getEnvironment());
         }
     }
 
     /** Настройки готового окружения: имена и значения всех источников. */
     static void checkSettings(ConfigurableApplicationContext context) {
-        SettingsGuard.checkSources(context.getEnvironment(), Walls.OWN);
-        SettingsGuard.checkEnvironment(context.getEnvironment(), Walls.OWN);
+        SettingsGuard.checkSources(context.getEnvironment());
+        SettingsGuard.checkEnvironment(context.getEnvironment());
     }
 
     /** Общее на всю JVM: язык, пояс и журнал. Поставить на старте, вернуть при остановке. */

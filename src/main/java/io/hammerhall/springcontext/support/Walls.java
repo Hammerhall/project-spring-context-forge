@@ -20,7 +20,6 @@ import org.springframework.boot.context.properties.source.ConfigurationPropertyN
 import org.springframework.boot.context.properties.source.ConfigurationPropertySources;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.core.ResolvableType;
-import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.ConfigurablePropertyResolver;
 import org.springframework.core.env.MutablePropertySources;
 import org.springframework.core.env.StandardEnvironment;
@@ -126,11 +125,18 @@ final class Walls {
 
     // ------------------------------------------------------------------ окружение без машины
 
-    /** Источник настроек самого помощника — самый сильный; сторож его не проверяет. */
+    /** Имя источника самого помощника. Узнают его не по имени: {@link GuardedSources.Own}. */
     static final String OWN = "помощник";
 
     /** Окружение приложения без переменных среды и свойств машины. */
     static class OwnEnvironment extends StandardEnvironment {
+
+        /** Источники — под присмотром сторожа: {@link GuardedSources}. */
+        OwnEnvironment() {
+            super(new GuardedSources());
+            ((GuardedSources) getPropertySources()).belongTo(this);
+        }
+
         @Override
         protected void customizePropertySources(MutablePropertySources sources) {
             // ни systemProperties, ни systemEnvironment: решение видит только своё и то, что дала проверка
@@ -177,14 +183,14 @@ final class Walls {
      * когда все определения уже есть: {@code @Import} и {@code ImportSelector} решения могли назвать то, чего список
      * проверки не даёт. Тогда же сторож последний раз читает настройки: {@code @PropertySource} уже подключил свой файл.
      */
-    private record ClosedParts(ConfigurableEnvironment environment) implements BeanDefinitionRegistryPostProcessor {
+    private record ClosedParts(ConfigurableApplicationContext context) implements BeanDefinitionRegistryPostProcessor {
         @Override
         public void postProcessBeanDefinitionRegistry(BeanDefinitionRegistry registry) {}
 
         @Override
         public void postProcessBeanFactory(ConfigurableListableBeanFactory beans) {
-            SettingsGuard.checkSources(environment, OWN);
-            SettingsGuard.checkEnvironment(environment, OWN);
+            SettingsGuard.checkSources(context.getEnvironment());
+            SettingsGuard.checkEnvironment(context.getEnvironment());
             for (String name : beans.getBeanDefinitionNames()) {
                 String type = beans.getBeanDefinition(name).getBeanClassName();
                 if (type != null && CLOSED_TYPES.stream().anyMatch(type::startsWith)) {
@@ -208,7 +214,7 @@ final class Walls {
         }
         beans.registerCustomEditor(java.net.URI.class, SiteAddressEditor.class);
         beans.registerSingleton(SETTINGS_WALL, new NoFilesInSettings());
-        context.addBeanFactoryPostProcessor(new ClosedParts(context.getEnvironment()));
+        context.addBeanFactoryPostProcessor(new ClosedParts(context));
     }
 
     // ------------------------------------------------------------------ загрузчик потока
