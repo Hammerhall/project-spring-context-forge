@@ -28,6 +28,16 @@
 
 ## Не выпущено
 
+### 🧪 Обновлены проверки — 26 задач
+
+Проверки строже держатся условия: спрашивают и то, что оно обещало, а раньше не проверялось. Если ваше решение проходило,
+отправьте его ещё раз. В задачах, где пишут тест, провал называет только номер неверной реализации.
+
+`AirCode0012`, `AirCode0030`, `AirCode0031`, `AirMind0011`, `AirMind0022`, `AirMind0024`, `AirMind0027`,
+`AirMind0038`, `AirMind0048`, `AucCode0036`, `AucCode0040`, `AucCode0045`, `AucMind0009`, `AucMind0024`,
+`AucMind0040`, `StoCode0006`, `StoCode0013`, `StoCode0015`, `StoCode0023`, `StoCode0028`, `StoMind0007`,
+`StoMind0012`, `StoMind0020`, `StoMind0021`, `StoMind0041`, `StoMind0049`.
+
 ### Кузня открывается заново
 
 Кузня переделана: Spring Framework 7.1 и Spring Boot 4.2, пакет — `io.hammerhall.springcontext`, ядро аукционного дома —
