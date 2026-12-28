@@ -551,7 +551,7 @@ public final class AppTask extends RunningApp {
     }
 
     /**
-     * Здоровье приложения или его части: {@code UP}, {@code DWalls.OWN}, свой ответ; {@code null} — такой части нет. Без пути —
+     * Здоровье приложения или его части: {@code UP}, {@code DOWN}, свой ответ; {@code null} — такой части нет. Без пути —
      * всё приложение; путь — часть ({@code "alarm"}) или группа ({@code "readiness"}, {@code "readiness", "cards"}).
      */
     public String health(String... path) {
